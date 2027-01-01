@@ -26,11 +26,13 @@ def create_app(config_name=None):
     from app.routes.recipes import bp as recipes_bp
     from app.routes.categories import bp as categories_bp
     from app.routes.import_export import bp as import_bp
+    from app.routes.api_v1 import bp as api_v1_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(recipes_bp, url_prefix='/recipes')
     app.register_blueprint(categories_bp, url_prefix='/categories')
     app.register_blueprint(import_bp, url_prefix='/import')
+    app.register_blueprint(api_v1_bp, url_prefix='/api/v1')
 
     # Create database tables
     with app.app_context():

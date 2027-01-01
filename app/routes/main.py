@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request
 from app.models import Recipe, Category
-from sqlalchemy import or_
+from app.services.recipe_search import search_recipes
 
 bp = Blueprint('main', __name__)
 
@@ -41,16 +41,7 @@ def search():
     if not query:
         return render_template('search_results.html', recipes=[], query='')
 
-    # Search in title, description, instructions, and notes
-    search_term = f'%{query}%'
-    recipes = Recipe.query.filter(
-        or_(
-            Recipe.title.ilike(search_term),
-            Recipe.description.ilike(search_term),
-            Recipe.instructions.ilike(search_term),
-            Recipe.notes.ilike(search_term)
-        )
-    ).order_by(Recipe.title).all()
+    recipes = search_recipes(q=query)
 
     # Check if this is an htmx request
     if request.headers.get('HX-Request'):

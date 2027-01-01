@@ -4,7 +4,7 @@ A self-hosted recipe management application for your home network. Built with Fl
 
 ## Features
 
-- **Search recipes** by name, description, or ingredients
+- **Search recipes** by name, description, ingredients, instructions, or notes
 - **Filter recipes** by category
 - **Add/edit recipes** with a user-friendly form
 - **Recipe sections** - organize complex recipes into parts (e.g., "Shell" and "Filling" for cannoli)
@@ -17,6 +17,7 @@ A self-hosted recipe management application for your home network. Built with Fl
 - **Download PDF** - export recipes as PDF files
 - **Kitchen mode** - keeps screen on with larger text
 - **Mobile responsive** design
+- **Read-only JSON API** for other systems on the home network ([docs/api-v1.md](docs/api-v1.md))
 
 ## Quick Start
 
@@ -182,6 +183,25 @@ Step 2 for filling
 
 Each section name in square brackets groups the ingredients and instructions that follow it.
 
+## Read API
+
+Other systems can search and read recipes as JSON. The API is read-only and versioned; see [docs/api-v1.md](docs/api-v1.md) for the full interface.
+
+| Endpoint | Returns |
+|----------|---------|
+| `GET /api/v1/recipes` | Recipes, filtered by `q`, `category` and `favorites`, sorted by `sort` |
+| `GET /api/v1/recipes/<id>` | One recipe with its steps and ingredients |
+| `GET /api/v1/categories` | All categories |
+
+## Running the Tests
+
+The tests use an in-memory database. Run them in Docker, which includes the libraries WeasyPrint needs:
+
+```bash
+docker build -t home-cookbook:test .
+docker run --rm home-cookbook:test python -m pytest -p no:cacheprovider tests
+```
+
 ## Environment Variables
 
 | Variable | Default | Description |
@@ -203,7 +223,9 @@ cookbook/
 │   ├── static/              # CSS, JS, images
 │   └── templates/           # HTML templates
 ├── data/                    # SQLite database
+├── docs/                    # Read API documentation
 ├── templates/               # CSV template
+├── tests/                   # Automated tests
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
