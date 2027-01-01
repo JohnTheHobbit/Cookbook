@@ -90,8 +90,8 @@ class Recipe(db.Model):
             'instructions': self.instructions,
             'notes': self.notes,
             'source': self.source,
-            'is_favorite': self.is_favorite,
-            'has_sections': self.has_sections,
+            'is_favorite': bool(self.is_favorite),
+            'has_sections': bool(self.has_sections),
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None,
         }
@@ -123,18 +123,7 @@ class Ingredient(db.Model):
     @property
     def formatted(self):
         """Return formatted ingredient string."""
-        parts = []
-        if self.quantity:
-            # Format quantity nicely (e.g., 0.5 -> 1/2)
-            parts.append(format_quantity(self.quantity))
-        if self.unit:
-            parts.append(self.unit)
-        parts.append(self.name)
-        if self.preparation:
-            parts.append(f', {self.preparation}')
-        if self.is_optional:
-            parts.append(' (optional)')
-        return ' '.join(parts)
+        return format_ingredient(self)
 
     def to_dict(self):
         """Convert to dictionary."""
@@ -146,10 +135,27 @@ class Ingredient(db.Model):
             'unit_type': self.unit_type,
             'name': self.name,
             'preparation': self.preparation,
-            'is_optional': self.is_optional,
+            'is_optional': bool(self.is_optional),
             'sort_order': self.sort_order,
             'formatted': self.formatted
         }
+
+
+def format_ingredient(ingredient):
+    """Format an ingredient for display, e.g. "1 1/2 cups flour, sifted (optional)"."""
+    parts = []
+    if ingredient.quantity:
+        parts.append(format_quantity(ingredient.quantity))
+    if ingredient.unit:
+        parts.append(ingredient.unit)
+    parts.append(ingredient.name)
+
+    text = ' '.join(parts)
+    if ingredient.preparation:
+        text += f', {ingredient.preparation}'
+    if ingredient.is_optional:
+        text += ' (optional)'
+    return text
 
 
 def format_quantity(value):
@@ -240,17 +246,7 @@ class SectionIngredient(db.Model):
     @property
     def formatted(self):
         """Return formatted ingredient string."""
-        parts = []
-        if self.quantity:
-            parts.append(format_quantity(self.quantity))
-        if self.unit:
-            parts.append(self.unit)
-        parts.append(self.name)
-        if self.preparation:
-            parts.append(f', {self.preparation}')
-        if self.is_optional:
-            parts.append(' (optional)')
-        return ' '.join(parts)
+        return format_ingredient(self)
 
     def to_dict(self):
         """Convert to dictionary."""
@@ -262,7 +258,7 @@ class SectionIngredient(db.Model):
             'unit_type': self.unit_type,
             'name': self.name,
             'preparation': self.preparation,
-            'is_optional': self.is_optional,
+            'is_optional': bool(self.is_optional),
             'sort_order': self.sort_order,
             'formatted': self.formatted
         }
